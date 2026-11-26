@@ -122,6 +122,10 @@ section { padding-block: 84px; }
 @media (max-width: 860px) { .beams { grid-template-columns: 1fr; } }
 .beams div { display: grid; gap: 8px; align-content: start; padding-top: 16px; border-top: 1px solid rgba(238, 243, 249, 0.25); }
 .beams p { color: rgba(238, 243, 249, 0.82); font-size: 0.97rem; }
+.grow { margin-top: 36px; padding: 22px 24px; border-left: 4px solid var(--sun); background: rgba(238, 243, 249, 0.06); border-radius: 8px; display: grid; gap: 8px; max-width: 860px; }
+.grow h3 { color: var(--sun); }
+.grow p { color: rgba(238, 243, 249, 0.88); font-size: 0.97rem; margin: 0; }
+.grow a { color: var(--on-navy); font-weight: 700; text-underline-offset: 4px; justify-self: start; }
 .addon { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; border: 1px dashed rgba(244, 167, 59, 0.7); border-radius: 12px; padding: 18px 20px; }
 .addon b { color: var(--sun); font-family: var(--font-display); font-weight: 900; font-size: 1.3rem; }
 .addon p { flex: 1 1 320px; min-width: 0; color: rgba(238, 243, 249, 0.9); }
