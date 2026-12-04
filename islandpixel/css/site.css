@@ -345,3 +345,12 @@ td small { display: block; color: var(--muted); font-size: 0.9rem; }
 .compare thead th:last-child { width: auto; text-align: left; }
 .compare tbody th { color: var(--ink); font-weight: 700; }
 .pillar .imagine { font-family: var(--font-display); font-weight: 900; font-size: 1.12rem; line-height: 1.35; color: var(--ink); border-left: 4px solid var(--sun); padding-left: 14px; }
+
+/* Self-Update Shop row on the pricing page */
+tr.sus td { vertical-align: top; }
+.sus-body { margin-top: 10px; color: var(--ink); font-size: 0.95rem; line-height: 1.6; max-width: 62ch; }
+.sus-body p { margin: 0 0 10px; }
+.sus-body ul { margin: 0 0 10px; padding-left: 1.2em; display: grid; gap: 4px; }
+.sus-body strong { color: var(--ink); }
+.sus-auto { border-left: 3px solid var(--sun); padding-left: 12px; font-weight: 600; }
+td.p small { font-family: var(--font-body); font-weight: 500; font-size: 0.8rem; color: var(--muted); }
