@@ -170,8 +170,63 @@
     }
     return null;
   }
+  /* ---------------- Other languages: polite "English only" reply ---------------- */
+  var NOT_EN = {
+    zh: '抱歉，我暫時只能用英文回答。請透過我們的<a href="/contact">聯絡表格</a>把問題發給我們，我們會盡快回覆你。',
+    ja: '申し訳ありません。現在は英語でのみお答えできます。<a href="/contact">お問い合わせフォーム</a>からご質問をお送りください。できるだけ早くご返信いたします。',
+    ko: '죄송합니다. 지금은 영어로만 답변할 수 있습니다. <a href="/contact">문의 양식</a>으로 질문을 보내주시면 최대한 빨리 답변드리겠습니다.',
+    ru: 'Извините, пока я могу отвечать только на английском. Отправьте ваш вопрос через <a href="/contact">форму обратной связи</a>, и мы ответим как можно скорее.',
+    ar: '<span dir="rtl">عذرًا، يمكنني الرد باللغة الإنجليزية فقط حاليًا. أرسل سؤالك عبر <a href="/contact">نموذج الاتصال</a> وسنرد عليك في أقرب وقت ممكن.</span>',
+    hi: 'क्षमा करें, अभी मैं केवल अंग्रेज़ी में जवाब दे सकता हूँ। कृपया <a href="/contact">संपर्क फ़ॉर्म</a> से अपना सवाल भेजें, हम जल्द से जल्द जवाब देंगे।',
+    es: 'Lo siento, por ahora solo puedo responder en inglés. Envíenos su pregunta por nuestro <a href="/contact">formulario de contacto</a> y le responderemos lo antes posible.',
+    pt: 'Desculpe, por enquanto só posso responder em inglês. Envie sua pergunta pelo nosso <a href="/contact">formulário de contato</a> e responderemos o mais rápido possível.',
+    fr: 'Désolé, pour l’instant je ne peux répondre qu’en anglais. Envoyez-nous votre question via notre <a href="/contact">formulaire de contact</a> et nous vous répondrons dès que possible.',
+    it: 'Mi dispiace, per ora posso rispondere solo in inglese. Inviaci la tua domanda tramite il nostro <a href="/contact">modulo di contatto</a> e ti risponderemo il prima possibile.',
+    de: 'Entschuldigung, im Moment kann ich nur auf Englisch antworten. Schicken Sie uns Ihre Frage über unser <a href="/contact">Kontaktformular</a>, und wir melden uns so schnell wie möglich.',
+    other: ''
+  };
+  var EN_NOTE = '<br><br><small>Sorry, I can only answer in English right now. Please send your question through our <a href="/contact">contact form</a> and we’ll get back to you as soon as possible.</small>';
+  var LATIN = {
+    es: ['hola', 'cuánto', 'cuanto', 'cuesta', 'precio', 'precios', 'página', 'pagina', 'sitio', 'necesito', 'quiero', 'puede', 'puedes', 'usted', 'ustedes', 'gracias', 'cómo', 'qué', 'que', 'hacer', 'tienen', 'una', 'los', 'las', 'por', 'favor', 'negocio', 'cuál', 'dónde'],
+    pt: ['olá', 'quanto', 'custa', 'preço', 'preciso', 'quero', 'você', 'vocês', 'obrigado', 'obrigada', 'fazer', 'não', 'sim', 'uma', 'com', 'meu', 'minha', 'negócio', 'página'],
+    fr: ['bonjour', 'combien', 'coûte', 'coute', 'prix', 'je', 'vous', 'merci', 'faire', 'une', 'est', 'pour', 'avec', 'besoin', 'voudrais', 'mon', 'votre', 'entreprise', 'qui'],
+    it: ['ciao', 'quanto', 'costa', 'prezzo', 'sito', 'vorrei', 'grazie', 'voi', 'fare', 'una', 'per', 'con', 'il', 'mio', 'chi', 'come', 'sono'],
+    de: ['hallo', 'wie', 'viel', 'kostet', 'preis', 'webseite', 'ich', 'sie', 'danke', 'brauche', 'möchte', 'eine', 'und', 'ist', 'für', 'mein', 'wer', 'was']
+  };
+  var ENGLISH = ['the', 'is', 'how', 'what', 'who', 'can', 'you', 'your', 'my', 'do', 'does', 'a', 'an', 'i', 'website', 'site', 'much', 'cost', 'it', 'to', 'of', 'and', 'are', 'for', 'have', 'me', 'need', 'want', 'hi', 'hello', 'thanks'];
+  function language(raw) {
+    var r = String(raw || '');
+    var letters = r.replace(/[\s\d\p{P}\p{S}]/gu, '');
+    if (!letters) return 'en';
+    var count = function (re) { return (r.match(re) || []).length; };
+    var scripts = [
+      ['ja', count(/[぀-ヿ]/g)], ['ko', count(/[가-힯]/g)], ['zh', count(/[一-鿿]/g)],
+      ['ru', count(/[Ѐ-ӿ]/g)], ['ar', count(/[؀-ۿ]/g)], ['hi', count(/[ऀ-ॿ]/g)],
+      ['other', count(/[Ͱ-Ͽ֐-׿฀-๿]/g)]
+    ];
+    var latin = count(/[a-zÀ-ɏ]/gi);
+    for (var i = 0; i < scripts.length; i++) {
+      // a Japanese sentence also contains Chinese characters, so kana wins
+      if (scripts[i][1] > 0 && scripts[i][1] * 2 >= latin) return scripts[i][0];
+    }
+    var words = r.toLowerCase().match(/[a-zÀ-ɏ']+/g) || [];
+    var en = words.filter(function (w) { return ENGLISH.indexOf(w) >= 0; }).length;
+    var best = 'en', bestScore = 0;
+    Object.keys(LATIN).forEach(function (lang) {
+      var sc = words.filter(function (w) { return LATIN[lang].indexOf(w) >= 0; }).length;
+      if (/[ñ¿¡]/.test(r) && lang === 'es') sc += 2;
+      if (/[ãõç]/.test(r) && lang === 'pt') sc += 2;
+      if (/[ßäöü]/.test(r) && lang === 'de') sc += 2;
+      if (/[àèéêù]/.test(r) && (lang === 'fr' || lang === 'it')) sc += 1;
+      if (sc > bestScore) { best = lang; bestScore = sc; }
+    });
+    return (bestScore >= 2 && bestScore > en) ? best : 'en';
+  }
+
   function answer(raw) {
     var t = norm(raw);
+    var lang = language(raw);
+    if (lang !== 'en') return { html: (NOT_EN[lang] || '') + EN_NOTE, topic: 'language: ' + lang };
     var egg = findEgg(t);
     if (egg) return { html: egg.a, spoiler: egg.spoiler, topic: 'easter egg' };
     for (var r = 0; r < REAL.length; r++) {
