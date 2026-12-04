@@ -240,6 +240,14 @@
     if (askingIdentity(t) && /(bot|robot|ai |a i |human|real)/.test(t)) {
       return { html: 'I’m Max, a simple helper bot with answers written by the Island Pixel Studios team. For anything I can’t answer, a real person will get back to you. ' + L.contact };
     }
+    // "I need a website for my ___" -> they want what we do: offer the free demo.
+    var wantSite = /( need | want | looking for | interested in | build me | make me | get | would like | i'd like | id like | redo | redesign | rebuild | new | update | refresh | revamp )(a |an |my |me a |me an )?(new )?(web ?site|site|web page|webpage|homepage|online presence)/.test(t) ||
+                   /( web ?site| site) for (my|our|a|an) /.test(t);
+    if (wantSite) {
+      var m = raw.match(/(?:web ?site|site)\s+for\s+(?:my|our|a|an)\s+([A-Za-zÀ-ɏ' &-]{2,40}?)(?:\s+(?:in|at|on|near|that|which|and|but|so|please)\b|[.,!?]|$)/i);
+      var what = m ? m[1].trim().replace(/[<>&"]/g, '') : '';
+      return { html: 'We’d love to help' + (what ? ' with a website for your ' + what : '') + '! We start by building you a free demo homepage from what’s already online about your business, usually within a few days. If you like it, setup is free and $250 covers your first two years, hosting included. If not, there’s nothing to pay. ' + L.demo, topic: 'wants a site' };
+    }
     var listedAuto = /(google sheet|spreadsheet|thank-you|thank you email|open now|review request|lead summary|sold out|self-update|self update|newsletter|website report|monthly report|calendar)/.test(t);
     // Sites on website builders can't simply be moved, so they get their own answer.
     if (/( wix | squarespace | weebly | godaddy website builder | website builder | site builder | shopify | webflow | jimdo | duda | site123 | wordpress\.com )/.test(t) &&
