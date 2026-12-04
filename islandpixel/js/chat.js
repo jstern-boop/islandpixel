@@ -8,6 +8,10 @@
   if (window.__ipsChat) return;
   window.__ipsChat = true;
 
+  // Where conversations are saved (Google Apps Script web app on the "Max chat log" sheet).
+  // Leave empty to turn logging off.
+  var LOG_URL = 'https://script.google.com/macros/s/AKfycbwPuS-smXmvn0Hq_WsffoQBLwzEAmciTtlApGpQ9sJwDHpYMH-_ai-TnY07V4ADCUmrBQ/exec';
+
   /* ------------------------------ Answers ------------------------------ */
   var L = {
     pricing: '<a href="/pricing">See pricing</a>',
@@ -112,6 +116,27 @@
   // Real assistants get a straight answer, no joke.
   var REAL = ['chatgpt', 'chat gpt', 'gpt', 'openai', 'grok', 'claude', 'gemini', 'bard', 'copilot', 'siri', 'alexa', 'google assistant', 'llama', 'meta ai'];
 
+  /* Things close to what we do but not on the price list: acknowledge and suggest reaching out. */
+  var CUSTOM = [
+    { words: ['agent', 'agents', 'ai agent', ' ai ', 'a.i.', 'artificial intelligence', 'chatbot', 'chat bot', 'gpt', 'machine learning', 'llm'],
+      lead: 'An AI agent or AI-powered tool? Yes, that\u2019s the kind of thing we build. Our own product, InboxSift, is an AI tool that pulls data out of emails, PDFs and photos and sends it to Google Sheets or a CRM.' },
+    { words: ['app', 'apps', 'mobile app', 'iphone', 'android', 'ios', 'application', 'software', 'web app', 'portal', 'dashboard', 'login', 'member area', 'members area', 'membership'],
+      lead: 'An app or a custom tool? That\u2019s something we can talk through. We\u2019ve built web apps with sign-ups and dashboards, not just websites.' },
+    { words: ['integrate', 'integration', 'integrations', 'connect', 'sync', 'crm', 'hubspot', 'salesforce', 'quickbooks', 'mailchimp', 'api', 'webhook', 'shopify', 'etsy', 'facebook leads'],
+      lead: 'Connecting your tools to each other? We do that. Simple ones are built with free Google tools, and ones that need Zapier are quoted separately, starting at $100.' },
+    { words: ['custom', 'automate', 'workflow', 'workflows', 'invoice', 'invoices', 'invoicing', 'text message', 'text messages', 'texting', 'sms', 'scrape', 'scraping', 'database', 'report', 'reports', 'email marketing', 'newsletter'],
+      lead: 'That sounds like a custom automation, and automations are a big part of what we do.' }
+  ];
+  function customReply(t) {
+    for (var i = 0; i < CUSTOM.length; i++) {
+      for (var j = 0; j < CUSTOM[i].words.length; j++) {
+        var w = CUSTOM[i].words[j].trim();
+        if (has(t, w)) return CUSTOM[i].lead + ' It isn\u2019t on our standard price list, so it\u2019s quoted per project. Tell us what you have in mind and a real person will get back to you. ' + L.contact;
+      }
+    }
+    return null;
+  }
+
   var HELLO = ['hi', 'hello', 'hey', 'howdy', 'good morning', 'good afternoon', 'good evening', 'yo', 'sup'];
   var THANKS = ['thanks', 'thank you', 'thx', 'ty', 'appreciate', 'great', 'awesome', 'perfect', 'cool'];
 
@@ -142,7 +167,7 @@
   function answer(raw) {
     var t = norm(raw);
     var egg = findEgg(t);
-    if (egg) return { html: egg.a, spoiler: egg.spoiler };
+    if (egg) return { html: egg.a, spoiler: egg.spoiler, topic: 'easter egg' };
     for (var r = 0; r < REAL.length; r++) {
       if (has(t, REAL[r]) && askingIdentity(t)) {
         return { html: 'Nope. I’m Max, and I’m not an AI at all, just a simple helper for Island Pixel Studios with answers written by a real person. Ask me about pricing, hosting, automations or getting a free demo.' };
@@ -154,16 +179,19 @@
     if (askingIdentity(t) && /(bot|robot|ai |a i |human|real)/.test(t)) {
       return { html: 'I’m Max, a simple helper bot with answers written by the Island Pixel Studios team. For anything I can’t answer, a real person will get back to you. ' + L.contact };
     }
+    var listedAuto = /(google sheet|spreadsheet|thank-you|thank you email|open now|review request|lead summary|sold out|self-update|self update|newsletter|website report|monthly report|calendar)/.test(t);
+    var custom = listedAuto ? null : customReply(t);
+    if (custom) return { html: custom, topic: 'custom' };
     var best = null, bestScore = 0;
     FAQ.forEach(function (f) {
       var score = 0;
       f.words.forEach(function (w) { if (has(t, w)) score += w.indexOf(' ') > 0 ? 2 : 1; });
       if (score > bestScore) { best = f; bestScore = score; }
     });
-    if (best) return { html: best.a };
+    if (best) return { html: best.a, topic: best.id };
     if (HELLO.some(function (h) { return has(t, h); })) return { html: 'Hi there! What would you like to know? You can ask about pricing, hosting, automations, how long it takes, or getting a free demo homepage.' };
     if (THANKS.some(function (h) { return has(t, h); })) return { html: 'You’re welcome! Anything else I can help with? ' + L.demo };
-    return { html: 'Good question, but I don’t have the answer to that one. Send it through our contact form and a real person will get back to you. ' + L.contact };
+    return { html: 'Good question! I don’t have a ready answer for that one, but it may still be something we can help with. Send it through our contact form and a real person will get back to you. ' + L.contact, topic: 'unknown' };
   }
 
   /* ------------------------------ Interface ------------------------------ */
@@ -215,7 +243,7 @@
     '<div class="ipsc-log" role="log" aria-live="polite"></div>' +
     '<div class="ipsc-chips"></div>' +
     '<form class="ipsc-form"><input type="text" maxlength="200" placeholder="Type a question…" aria-label="Your question" autocomplete="off"><button class="ipsc-send" type="submit">Send</button></form>' +
-    '<div class="ipsc-note">Answers come from our website. For anything else, use our <a href="/contact">contact form</a>.</div>';
+    '<div class="ipsc-note">Chats are saved for 6 months to help us improve Max. Please don\u2019t share private details here. See our <a href="/privacy">privacy policy</a>.</div>';
 
   document.body.appendChild(btn);
   document.body.appendChild(panel);
@@ -247,12 +275,35 @@
     log.appendChild(m);
     log.scrollTop = log.scrollHeight;
   }
+  var convo = (function () {
+    var id = '';
+    try { id = sessionStorage.getItem('ipsc-id') || ''; } catch (e) {}
+    if (!id) {
+      id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      try { sessionStorage.setItem('ipsc-id', id); } catch (e) {}
+    }
+    return id;
+  })();
+  function logChat(q, r) {
+    if (!LOG_URL) return;
+    var tmp = document.createElement('div');
+    tmp.innerHTML = r.html;
+    var payload = JSON.stringify({
+      conversation: convo,
+      page: location.pathname,
+      asked: q.slice(0, 500),
+      answered: (tmp.textContent || '').slice(0, 500),
+      topic: r.topic || (r.spoiler !== undefined ? 'easter egg' : '')
+    });
+    try { fetch(LOG_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload, keepalive: true }); } catch (e) {}
+  }
   function ask(q) {
     q = String(q || '').trim();
     if (!q) return;
     add(q, 'me');
     var r = answer(q);
     setTimeout(function () { add(r.html, 'bot', r.spoiler); }, 250);
+    logChat(q, r);
     try { window.dispatchEvent(new CustomEvent('ips:chat', { detail: { length: q.length } })); } catch (e) {}
   }
 
