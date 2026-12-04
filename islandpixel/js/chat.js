@@ -22,6 +22,12 @@
   };
 
   var FAQ = [
+    { id: 'migrate',
+      words: ['migrate', 'migration', 'migrating', 'move my website', 'move my site', 'move my current', 'move my existing', 'move it over', 'move over', 'transfer my', 'switch my website', 'switch my site', 'switch over', 'bring my website', 'bring my site',
+              'existing website', 'existing site', 'current website', 'current site', 'already have a website', 'already have a site', 'have a website already', 'my old website', 'my old site', 'my own website', 'my own site',
+              'html', 'html file', 'html files', 'someone else made', 'someone else built', 'built by someone', 'made by someone', 'another designer', 'my developer', 'my web guy',
+              'host my website', 'host my site', 'host my existing', 'host my current', 'host it', 'host for me', 'just hosting', 'hosting only', 'only hosting', 'only need hosting', 'only want hosting', 'take over my website', 'take over my site'],
+      a: 'Yes! If you already have a website, or HTML files someone else made, we can move it over and host it for a yearly fee of $125. Fill out our contact form to get started. ' + L.contact },
     { id: 'price', label: 'Pricing',
       words: ['price', 'prices', 'pricing', 'cost', 'costs', 'how much', 'expensive', 'cheap', 'fee', 'fees', 'charge', 'pay', 'payment plan', 'afford', 'budget', 'quote', '$'],
       a: 'Here’s the whole thing:<ul><li><b>$0</b> to design and build your site</li><li><b>$250</b> covers your first two years, paid only after you’ve seen and approved your free demo</li><li><b>$125 a year</b> after that, renewed by hand and never charged automatically</li></ul>No monthly bill. ' + L.pricing },
@@ -180,6 +186,14 @@
       return { html: 'I’m Max, a simple helper bot with answers written by the Island Pixel Studios team. For anything I can’t answer, a real person will get back to you. ' + L.contact };
     }
     var listedAuto = /(google sheet|spreadsheet|thank-you|thank you email|open now|review request|lead summary|sold out|self-update|self update|newsletter|website report|monthly report|calendar)/.test(t);
+    // Sites on website builders can't simply be moved, so they get their own answer.
+    if (/( wix | squarespace | weebly | godaddy website builder | website builder | site builder | shopify | webflow | jimdo | duda | site123 | wordpress\.com )/.test(t) &&
+        /(move|migrat|transfer|switch|host|bring|take over|take it over|existing|current|my site|my website|my store|leave|cancel|from )/.test(t)) {
+      return { html: 'Wix, Squarespace and some others require more work, because they can\u2019t as easily be \u201cplugged in\u201d somewhere else and may need to be redone. I wish I could give you an honest upfront cost, but we\u2019d need to look at the site to do that, and as a chat bot I don\u2019t have that ability. If your site is already live, including its web address when you reach out will give us more info when we contact you. Please contact us and we\u2019ll get back to you as soon as possible. ' + L.contact, topic: 'migrate-builder' };
+    }
+    var mig = FAQ[0], migScore = 0;
+    mig.words.forEach(function (w) { if (has(t, w)) migScore += w.indexOf(' ') > 0 ? 2 : 1; });
+    if (migScore >= 2 || (migScore >= 1 && /(host|hosting|move|migrat|transfer|switch)/.test(t))) return { html: mig.a, topic: 'migrate' };
     var custom = listedAuto ? null : customReply(t);
     if (custom) return { html: custom, topic: 'custom' };
     var best = null, bestScore = 0;
