@@ -75,7 +75,7 @@
       a: 'We’re a web design studio in Bohemia, on Long Island, NY. We work with businesses anywhere by phone, video and email. Office visits are welcome by appointment.' },
     { id: 'work', words: ['portfolio', 'examples', 'your work', 'past work', 'clients', 'sites you made', 'websites you made'],
       a: 'Take a look at some of our recent work. ' + L.portfolio },
-    { id: 'who', words: ['who do you', 'what kind of business', 'industries', 'restaurant', 'salon', 'contractor', 'nonprofit', 'bakery', 'therapist', 'small business'],
+    { id: 'who', words: ['what do you do', 'what does island pixel', 'what is island pixel', 'what you offer', 'what do you offer', 'services', 'what kind of work', 'who do you', 'what kind of business', 'industries', 'restaurant', 'salon', 'contractor', 'nonprofit', 'bakery', 'therapist', 'small business'],
       a: 'We build for all kinds of small businesses: restaurants and cafés, salons and spas, contractors and trades, studios and classes, shops and makers, professional services, health and wellness, nonprofits and events, and personal or portfolio sites. ' + L.demo },
     { id: 'human', words: ['human', 'person', 'talk to', 'speak to', 'call', 'phone', 'contact', 'reach', 'jason', 'someone'],
       a: 'The quickest way to reach a real person is our contact form. We reply personally. ' + L.contact }
@@ -242,7 +242,9 @@
     }
     // "I need a website for my ___" -> they want what we do: offer the free demo.
     var wantSite = /( need | want | looking for | interested in | build me | make me | get | would like | i'd like | id like | redo | redesign | rebuild | new | update | refresh | revamp )(a |an |my |me a |me an )?(new )?(web ?site|site|web page|webpage|homepage|online presence)/.test(t) ||
-                   /( web ?site| site) for (my|our|a|an) /.test(t);
+                   /( web ?site| site) for (my|our|a|an) /.test(t) ||
+                   /( do you | can you | could you | will you | you guys | does your company | does island pixel )(make|build|design|create|do|develop|put together|set up)( a| an| me a| me an)?( new)?( custom)? (web ?sites?|sites|web pages?|webpages?|homepages?)/.test(t) ||
+                   /( (make|build|design|create|develop)s? (web ?sites|sites) )/.test(t);
     if (wantSite) {
       var m = raw.match(/(?:web ?site|site)\s+for\s+(?:my|our|a|an)\s+([A-Za-zÀ-ɏ' &-]{2,40}?)(?:\s+(?:in|at|on|near|that|which|and|but|so|please)\b|[.,!?]|$)/i);
       var what = m ? m[1].trim().replace(/[<>&"]/g, '') : '';
