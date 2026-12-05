@@ -234,6 +234,10 @@
         return { html: 'Nope. I’m Max, and I’m not an AI at all, just a simple helper for Island Pixel Studios with answers written by a real person. Ask me about pricing, hosting, automations or getting a free demo.' };
       }
     }
+    // Questions about Max himself, or getting a chatbot like him
+    if (/( what are you | what kind of (chat ?bot|bot|ai|program) | what type of (chat ?bot|bot) | how much do you cost | how much are you | how much is max | chat ?bot | a bot like you | bot like you | one like you | like max | helper like you | get you on my | have you on my | put you on my | smarter bot | better bot )/.test(t)) {
+      return { html: 'I\u2019m Max, a basic chat helper. My answers are written ahead of time by the Island Pixel Studios team, so I\u2019m plain code, not an AI. You can get a helper like me on your own website:<ul><li><b>$25</b> for a basic chat helper that answers your customers\u2019 common questions and points everyone else to your contact form</li><li><b>+$25</b> for up to 3 automations, like saving every chat to a Google Sheet or emailing you when a new chat starts</li></ul>Want a smarter, AI-powered chatbot that understands any question? That\u2019s quoted per project, so tell us what you have in mind. ' + L.pricing + ' \u00b7 ' + L.contact, topic: 'chatbot' };
+    }
     if (/( your name | who are you | who is this | what are you called )/.test(t)) {
       return { html: 'I\u2019m Max, the Island Pixel Studios helper bot. Ask me about pricing, hosting, automations or getting a free demo.' };
     }
