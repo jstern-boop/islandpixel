@@ -125,7 +125,7 @@ var CONFIG = {
 
       var missing = qsa("[required]", form).filter(function (el) { return !String(el.value).trim(); });
       var badEmail = qsa("input[type=email]", form).filter(function (el) {
-        return el.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim());
+        return el.value.trim() && !/^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(el.value.trim());
       });
       if (!missing.length && badEmail.length) {
         status.textContent = "Please enter an email address like name@example.com.";
