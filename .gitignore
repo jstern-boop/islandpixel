@@ -1,0 +1,4 @@
+# Secrets never go in the repo (IPS secure-build)
+.env
+.env.*
+!.env.example
