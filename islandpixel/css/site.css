@@ -278,6 +278,8 @@ td small { display: block; color: var(--muted); font-size: 0.9rem; }
 @media (max-width: 860px) { .why { grid-template-columns: 1fr; } }
 .why div { display: grid; gap: 8px; align-content: start; border-top: 2px solid var(--line); padding-top: 16px; }
 .why p { color: var(--muted); }
+.refer { margin: 32px 0 0; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--sun); border-radius: 14px; padding: 18px 22px; color: var(--muted); }
+.refer b { color: var(--ink); }
 .cards.home .card p { font-size: 0.95rem; }
 .legal { max-width: 72ch; display: grid; gap: 14px; }
 .legal h2 { font-size: 1.35rem; margin-top: 18px; }
